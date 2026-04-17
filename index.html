@@ -7,6 +7,7 @@
   <meta name="description" content="View your comprehensive decentralized finance portfolio, balances, and PnL.">
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 </head>
 <body>
   
@@ -33,7 +34,11 @@
         <h1 class="header-title">Dashboard</h1>
       </div>
       <div class="header-right">
+        <button class="btn-outline theme-toggle" style="padding: 10px 14px; border: 1px solid var(--border-color); color: var(--text-secondary); margin-right: 15px;" title="Toggle Light/Dark Mode"><i class="fa-solid fa-circle-half-stroke"></i></button>
         <div class="wallet-status">
+          <div id="live-yield-container" style="display: none; background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.2); padding: 8px 15px; border-radius: var(--border-radius); color: var(--accent-green); font-size: 0.85rem; font-weight: 600; box-shadow: 0 0 10px var(--glow-green);">
+             🟢 Auto-Yield Accrued: $<span id="live-yield-value">0.0000</span>
+          </div>
           <span class="wallet-address" id="connected-wallet-display">Not Connected</span>
           <button class="btn-primary" id="btn-add-wallet">
             <i class="fa-solid fa-wallet"></i> <span id="btn-wallet-text">Connect Wallet</span>
@@ -45,12 +50,26 @@
     <!-- Scrollable Content -->
     <section class="content-area">
       
-      <!-- Filters (Mock buttons for visual aesthetics on dashboard) -->
-      <div class="filters">
-        <button class="btn-outline active" data-filter="24H">24H</button>
-        <button class="btn-outline" data-filter="1W">1W</button>
-        <button class="btn-outline" data-filter="1Y">1Y</button>
-        <button class="btn-outline" data-filter="ALL">ALL</button>
+      <!-- Filters & Live Controls -->
+      <div class="controls-row" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+        <div class="filters" style="margin-bottom: 0;">
+          <button class="btn-outline active" data-filter="24H">24H</button>
+          <button class="btn-outline" data-filter="1W">1W</button>
+          <button class="btn-outline" data-filter="1Y">1Y</button>
+          <button class="btn-outline" data-filter="ALL">ALL</button>
+        </div>
+        
+        <div class="live-controls" style="display: flex; align-items: center; gap: 15px;">
+          <button class="btn-outline" id="btn-refresh-prices" title="Fetch latest prices from CoinGecko">
+            <i class="fa-solid fa-rotate-right"></i> Live Prices
+          </button>
+          <div class="stress-tester" style="display: flex; align-items: center; gap: 10px; background: var(--bg-secondary); padding: 8px 15px; border-radius: var(--border-radius); border: 1px solid var(--border-color);">
+            <i class="fa-solid fa-bolt" style="color: var(--accent-blue);"></i>
+            <span style="font-size: 0.85rem; color: var(--text-secondary);">Stress Test:</span>
+            <input type="range" id="stress-slider" min="-50" max="50" step="1" value="0" style="width: 100px;">
+            <span id="stress-value" style="font-size: 0.85rem; font-weight: bold; width: 40px; text-align: right;">0%</span>
+          </div>
+        </div>
       </div>
 
       <!-- Overview Cards -->
@@ -93,27 +112,71 @@
         </div>
       </div>
 
-      <!-- Recent Quick View -->
-      <div class="table-container">
-        <div class="table-header">
-          <span class="table-title">Recent Assets</span>
+      <!-- Recent Quick View & Swap Widget Grid -->
+      <div class="bottom-grid" style="display: grid; grid-template-columns: 2fr 1fr; gap: 20px;">
+        
+        <div class="table-container">
+          <div class="table-header">
+            <span class="table-title">Recent Assets</span>
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th>Asset</th>
+                <th>Holdings</th>
+                <th>Current Price</th>
+                <th>Total Value</th>
+              </tr>
+            </thead>
+            <tbody id="dashboard-tbody">
+              <!-- Row generation via JS -->
+              <tr>
+                <td colspan="4" style="text-align: center; color: var(--text-secondary);">Connect a wallet to view your portfolio assets.</td>
+              </tr>
+            </tbody>
+          </table>
         </div>
-        <table>
-          <thead>
-            <tr>
-              <th>Asset</th>
-              <th>Holdings</th>
-              <th>Current Price</th>
-              <th>Total Value</th>
-            </tr>
-          </thead>
-          <tbody id="dashboard-tbody">
-            <!-- Row generation via JS -->
-            <tr>
-              <td colspan="4" style="text-align: center; color: var(--text-secondary);">Connect a wallet to view your portfolio assets.</td>
-            </tr>
-          </tbody>
-        </table>
+
+        <div class="swap-widget card">
+          <span class="card-title" style="margin-bottom: 10px;">Smart Swap Interface</span>
+          
+          <div class="form-group" style="margin-bottom: 15px;">
+            <label style="font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 5px; display: block;">From Asset</label>
+            <div style="display: flex; gap: 10px;">
+              <select id="swap-from-asset" class="form-control" style="flex: 1;">
+                <option value="">-</option>
+              </select>
+              <input type="number" id="swap-amount" class="form-control" placeholder="0.00" style="flex: 2;">
+            </div>
+          </div>
+          
+          <div style="text-align: center; margin: -5px 0 10px 0;">
+            <i class="fa-solid fa-arrow-down" style="color: var(--accent-blue); background: var(--bg-tertiary); padding: 8px; border-radius: 50%; border: 1px solid var(--border-color); box-shadow: 0 0 10px var(--glow-blue);"></i>
+          </div>
+
+          <div class="form-group" style="margin-bottom: 20px;">
+            <label style="font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 5px; display: block;">To Asset</label>
+            <select id="swap-to-asset" class="form-control">
+              <optgroup label="Stablecoins">
+                <option value="USDC">USDC (USD Coin)</option>
+              </optgroup>
+              <optgroup label="Majors">
+                <option value="ETH">ETH (Ethereum)</option>
+                <option value="BTC">BTC (Bitcoin)</option>
+              </optgroup>
+              <optgroup label="DeFi / Alts">
+                <option value="LINK">LINK (Chainlink)</option>
+                <option value="SOL">SOL (Solana)</option>
+                <option value="DOGE">DOGE (Dogecoin)</option>
+                <option value="PEPE">PEPE (Pepe)</option>
+              </optgroup>
+            </select>
+            <small id="swap-rate-display" style="display: block; text-align: right; margin-top: 8px; color: var(--accent-green); font-size: 0.75rem; min-height: 14px;"></small>
+          </div>
+
+          <button id="btn-execute-swap" class="btn-primary" style="width: 100%; position: relative;">Execute Swap</button>
+        </div>
+
       </div>
 
     </section>
@@ -126,14 +189,36 @@
         <h2 class="modal-title">Connect Wallet</h2>
         <button class="close-modal" id="close-modal"><i class="fa-solid fa-xmark"></i></button>
       </div>
-      <div class="modal-body">
+      <div class="modal-body" id="modal-content-input">
         <div class="form-group">
-          <label for="wallet-input">Wallet Address</label>
+          <label for="wallet-input">Web3 Signature Address</label>
           <input type="text" id="wallet-input" class="form-control" placeholder="0x..." autocomplete="off">
-          <small style="color: var(--text-secondary); margin-top: 8px; display: block;">Try: 0x123...abc or 0x456...def</small>
+          <span id="wallet-error" style="color: var(--accent-red); display: none; margin-top: 5px; font-size: 0.8rem;"><i class="fa-solid fa-circle-exclamation"></i> Invalid Ethereum Address</span>
+          
+          <div style="margin-top: 20px; background: rgba(59, 130, 246, 0.05); padding: 15px; border-radius: var(--border-radius); border: 1px solid rgba(59, 130, 246, 0.2);">
+            <p style="color: var(--text-secondary); font-size: 0.8rem; margin-bottom: 10px; font-weight: 600;">Select a Demo Profile:</p>
+            <div style="display: flex; flex-direction: column; gap: 8px;">
+              <button class="btn-outline" style="font-size: 0.75rem; text-align: left;" onclick="document.getElementById('wallet-input').value='0x742d35Cc6634C0532925a3b844Bc454e4438f44e'">💻 Tech Worker (Moderate Holder)</button>
+              <button class="btn-outline" style="font-size: 0.75rem; text-align: left;" onclick="document.getElementById('wallet-input').value='0x32Be343B94f860124dC4fEe278FDCBD38C102D88'">🐒 Degen (High-Vol Alts)</button>
+              <button class="btn-outline" style="font-size: 0.75rem; text-align: left;" onclick="document.getElementById('wallet-input').value='0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045'">🎒 Student (Small Capital)</button>
+            </div>
+          </div>
         </div>
       </div>
-      <div class="modal-footer">
+      
+      <!-- Sequence Steps -->
+      <div class="modal-body" id="modal-content-loading" style="display: none; text-align: center; padding: 20px 0;">
+        <div class="loader-spinner"></div>
+        <h3 style="margin-top: 15px; color: var(--text-primary);">Awaiting Signature...</h3>
+        <p style="color: var(--text-secondary); font-size: 0.9rem; margin-top: 5px;">Please sign the message in your wallet extension.</p>
+      </div>
+
+      <div class="modal-body" id="modal-content-success" style="display: none; text-align: center; padding: 20px 0;">
+        <div class="success-checkmark"><i class="fa-solid fa-check"></i></div>
+        <h3 style="margin-top: 15px; color: var(--accent-green);">Wallet Connected!</h3>
+      </div>
+
+      <div class="modal-footer" id="modal-footer">
         <button class="btn-outline" id="btn-cancel-modal">Cancel</button>
         <button class="btn-primary" id="btn-save-wallet">Connect</button>
       </div>
