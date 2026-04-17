@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<portfolio>
+  <trade>
+    <id>TXN-100</id>
+    <type>Buy</type>
+    <asset>Bitcoin (BTC)</asset>
+    <amount>0.5</amount>
+    <price>25000.00</price>
+    <fee>12.50</fee>
+    <date>2023-02-14</date>
+  </trade>
+  <trade>
+    <id>TXN-101</id>
+    <type>Sell</type>
+    <asset>Ethereum (ETH)</asset>
+    <amount>2.0</amount>
+    <price>1800.00</price>
+    <fee>5.00</fee>
+    <date>2023-05-12</date>
+  </trade>
+  <trade>
+    <id>TXN-102</id>
+    <type>Buy</type>
+    <asset>Solana (SOL)</asset>
+    <amount>100.0</amount>
+    <price>22.50</price>
+    <fee>1.50</fee>
+    <date>2023-07-20</date>
+  </trade>
+  <trade>
+    <id>TXN-103</id>
+    <type>Swap</type>
+    <asset>Uniswap (UNI)</asset>
+    <amount>50.0</amount>
+    <price>6.20</price>
+    <fee>0.80</fee>
+    <date>2023-09-05</date>
+  </trade>
+  <trade>
+    <id>TXN-104</id>
+    <type>Sell</type>
+    <asset>Bitcoin (BTC)</asset>
+    <amount>0.2</amount>
+    <price>29500.00</price>
+    <fee>9.00</fee>
+    <date>2023-11-25</date>
+  </trade>
+</portfolio>

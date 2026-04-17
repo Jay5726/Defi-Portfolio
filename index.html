@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DeFi Portfolio | Dashboard</title>
+  <meta name="description" content="View your comprehensive decentralized finance portfolio, balances, and PnL.">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+  
+  <!-- Sidebar Navigation -->
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <i class="fa-solid fa-chart-pie brand-icon"></i>
+      <span>DeFiTrack</span>
+    </div>
+    <ul class="nav-links">
+      <li><a href="index.html" class="active"><i class="fa-solid fa-border-all"></i> Portfolio</a></li>
+      <li><a href="transactions.html"><i class="fa-solid fa-list-ol"></i> Transactions</a></li>
+      <li><a href="taxes.html"><i class="fa-solid fa-file-invoice-dollar"></i> Taxes</a></li>
+    </ul>
+  </aside>
+
+  <!-- Main Content Array -->
+  <main class="main-content">
+    
+    <!-- Top Header -->
+    <header class="header">
+      <div class="header-left">
+        <button class="sidebar-toggle" id="sidebar-toggle"><i class="fa-solid fa-bars"></i></button>
+        <h1 class="header-title">Dashboard</h1>
+      </div>
+      <div class="header-right">
+        <div class="wallet-status">
+          <span class="wallet-address" id="connected-wallet-display">Not Connected</span>
+          <button class="btn-primary" id="btn-add-wallet">
+            <i class="fa-solid fa-wallet"></i> <span id="btn-wallet-text">Connect Wallet</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Scrollable Content -->
+    <section class="content-area">
+      
+      <!-- Filters (Mock buttons for visual aesthetics on dashboard) -->
+      <div class="filters">
+        <button class="btn-outline active" data-filter="24H">24H</button>
+        <button class="btn-outline" data-filter="1W">1W</button>
+        <button class="btn-outline" data-filter="1Y">1Y</button>
+        <button class="btn-outline" data-filter="ALL">ALL</button>
+      </div>
+
+      <!-- Overview Cards -->
+      <div class="dashboard-grid">
+        <div class="card">
+          <span class="card-title">Total Portfolio Value</span>
+          <span class="card-value" id="portfolio-value">$0.00</span>
+          <span class="card-subtitle" id="ma24-value">24H MA: $0.00</span>
+        </div>
+        <div class="card">
+          <span class="card-title">Total Profit/Loss</span>
+          <span class="card-value val-positive" id="total-pnl">+$0.00</span>
+          <span class="card-subtitle" id="pnl-percent">0.00% All-Time ROI</span>
+        </div>
+        <div class="card">
+          <span class="card-title">Time-Weighted Return</span>
+          <span class="card-value val-positive" id="twr-value">0.00%</span>
+          <span class="card-subtitle">Compound sub-period growth</span>
+        </div>
+        <div class="card">
+          <span class="card-title">Volatility Index</span>
+          <span class="card-value val-negative" id="volatility-value">0.00%</span>
+          <span class="card-subtitle">Annualized historical variance (σ)</span>
+        </div>
+      </div>
+
+      <!-- Charts Section -->
+      <div class="charts-grid" style="display: grid; grid-template-columns: 2fr 1fr; gap: 20px; margin-bottom: 30px;">
+        <div class="card" style="height: 320px; position: relative; display: flex; flex-direction: column;">
+          <span class="card-title" style="margin-bottom: 15px;">Portfolio Performance</span>
+          <div style="flex-grow: 1; position: relative; min-height: 240px; width: 100%;">
+            <canvas id="performanceChart"></canvas>
+          </div>
+        </div>
+        <div class="card" style="height: 320px; position: relative; display: flex; flex-direction: column;">
+          <span class="card-title" style="margin-bottom: 15px;">Asset Allocation</span>
+          <div style="flex-grow: 1; position: relative; min-height: 240px; width: 100%; display: flex; justify-content: center;">
+            <canvas id="allocationChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recent Quick View -->
+      <div class="table-container">
+        <div class="table-header">
+          <span class="table-title">Recent Assets</span>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Asset</th>
+              <th>Holdings</th>
+              <th>Current Price</th>
+              <th>Total Value</th>
+            </tr>
+          </thead>
+          <tbody id="dashboard-tbody">
+            <!-- Row generation via JS -->
+            <tr>
+              <td colspan="4" style="text-align: center; color: var(--text-secondary);">Connect a wallet to view your portfolio assets.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+    </section>
+  </main>
+
+  <!-- Connect Wallet Modal -->
+  <div class="modal-overlay" id="wallet-modal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 class="modal-title">Connect Wallet</h2>
+        <button class="close-modal" id="close-modal"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label for="wallet-input">Wallet Address</label>
+          <input type="text" id="wallet-input" class="form-control" placeholder="0x..." autocomplete="off">
+          <small style="color: var(--text-secondary); margin-top: 8px; display: block;">Try: 0x123...abc or 0x456...def</small>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-outline" id="btn-cancel-modal">Cancel</button>
+        <button class="btn-primary" id="btn-save-wallet">Connect</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="js/logic.js"></script>
+</body>
+</html>
